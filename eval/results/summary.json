@@ -1,0 +1,13 @@
+{
+  "fault_runs": 130,
+  "normal_runs": 90,
+  "detected_after_onset": 129,
+  "correct_top1": 127,
+  "correct_in_top3": 127,
+  "alarm_before_onset": 0,
+  "false_alarms_on_normal_runs": 2,
+  "median_detection_delay_s": 21,
+  "p90_detection_delay_s": 44,
+  "mild_faults": 39,
+  "mild_faults_correct_top1": 37
+}

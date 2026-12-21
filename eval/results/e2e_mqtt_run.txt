@@ -1,0 +1,69 @@
+publishing P-101 (pump) fault=pump_cavitation onset=250
+publishing G-201 (generator) fault=gen_cooling_failure onset=260
+publishing D-301 (asphalt_drum) fault=drum_baghouse_clog onset=240
+publishing P-102 (pump) fault=None onset=None
+
+incidents awaiting technician: 3
+tickets before any technician review: 0
+
+--- INC-83815A90 D-301 ---
+D-301: baghouse_dp_mbar up to 17.03 mbar (normal 15.07).
+Likely cause: Baghouse filter blinding (confidence: high).
+Check first:
+  1. Check the pulse-jet cleaning system: compressed air pressure and solenoids.
+  2. Check aggregate moisture (wet material blinds bags).
+  3. Inspect bags for caking at the next stop.
+A technician must confirm before a maintenance ticket is created.
+
+--- INC-5A6CE514 P-101 ---
+P-101: suction_pressure_bar down to 0.95 bar (normal 1.18).
+Likely cause: Cavitation (insufficient suction head) (confidence: high).
+Check first:
+  1. Check the suction strainer/foot valve for blockage.
+  2. Check the supply tank or sump level.
+  3. Confirm the suction valve is fully open; listen for a gravel-like noise at the pump.
+A technician must confirm before a maintenance ticket is created.
+
+--- INC-FD226F04 G-201 ---
+G-201: coolant_temp_c up to 90.93 °C (normal 84.59).
+Likely cause: Cooling system failure (confidence: high).
+Check first:
+  1. Check coolant level in the expansion tank (only when cool).
+  2. Check the radiator fan belt and fan operation.
+  3. Check the radiator core for blockage by dust or debris.
+A technician must confirm before a maintenance ticket is created.
+
+{
+  "health": {
+    "status": "ok",
+    "mqtt_messages": 2400
+  },
+  "reviews": [
+    {
+      "incident": "INC-83815A90",
+      "machine": "D-301",
+      "diagnosis": "drum_baghouse_clog",
+      "approved": false,
+      "status": "dismissed",
+      "ticket": null
+    },
+    {
+      "incident": "INC-5A6CE514",
+      "machine": "P-101",
+      "diagnosis": "pump_cavitation",
+      "approved": true,
+      "status": "ticket_created",
+      "ticket": "WO-C9BB61A5"
+    },
+    {
+      "incident": "INC-FD226F04",
+      "machine": "G-201",
+      "diagnosis": "gen_cooling_failure",
+      "approved": true,
+      "status": "ticket_created",
+      "ticket": "WO-8A8F00BF"
+    }
+  ],
+  "tickets_before_review": 0,
+  "tickets_after_review": 2
+}

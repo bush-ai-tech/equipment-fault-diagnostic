@@ -1,0 +1,28 @@
+services:
+  mqtt:
+    image: eclipse-mosquitto:2
+    ports: ["1883:1883"]
+    volumes: ["./deploy/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro"]
+
+  api:
+    build: .
+    depends_on: [mqtt]
+    ports: ["8000:8000"]
+    env_file: [{ path: .env, required: false }]
+    environment:
+      MQTT_HOST: mqtt
+    volumes: ["faultdiag-data:/data"]
+
+  simulator:
+    build: .
+    depends_on: [api]
+    profiles: ["demo"]
+    command: >
+      python -m faultdiag.simulator --host mqtt --rate 20 --seed 42
+      --machine P-101:pump:pump_cavitation:250
+      --machine G-201:generator:gen_cooling_failure:260
+      --machine D-301:asphalt_drum:drum_baghouse_clog:240
+      --machine P-102:pump
+
+volumes:
+  faultdiag-data:
