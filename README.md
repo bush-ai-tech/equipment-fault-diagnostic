@@ -1,5 +1,7 @@
 # Equipment fault diagnostic assistant (IoT)
 
+[![Tests](https://github.com/bush-ai-tech/equipment-fault-diagnostic/actions/workflows/tests.yml/badge.svg)](https://github.com/bush-ai-tech/equipment-fault-diagnostic/actions/workflows/tests.yml)
+
 Machines like pumps, generators and asphalt plant equipment often fail before anyone
 notices, and the fault is found only after downtime. This assistant reads sensor
 data over MQTT, flags unusual readings, tells the operator what to check first, and
@@ -12,20 +14,22 @@ SQLite, optional Claude for the operator message.
 and ranked the correct fault first in 127 (98%). It raised 2 false alarms in 90 normal
 runs, and it created no tickets without a technician's approval. Median time from
 fault onset to detection was 21 s. See [eval/results/RESULTS.md](eval/results/RESULTS.md).
+The data is simulated, so this is not field accuracy.
+
+![Suction pressure falls and vibration becomes unstable on a simulated pump; the fault is flagged 16 seconds after it starts](detection_example.png)
 
 ## How it works
 
-```
- sensors / simulator ──MQTT──▶ Mosquitto ──▶ ingest ──▶ detector (per machine)
-   plant/<site>/<machine>/telemetry                         │ incident + evidence
-                                                            ▼
-                         ┌───────────── LangGraph incident workflow ─────────────┐
-                         │ assess ─▶ explain ─▶ technician_review ──approve──▶ create_ticket
-                         │ (rank      (operator   (interrupt: waits,   └─reject──▶ dismiss
-                         │  faults)    message)    state checkpointed)            │
-                         └────────────────────────────────────────────────────────┘
-                                  FastAPI: /incidents, /incidents/{id}/review, /tickets
-                                  Langfuse: one trace per incident (optional)
+```mermaid
+flowchart LR
+    S[Sensors or simulator] -->|MQTT| M[Mosquitto broker] --> D[Detector<br/>one per machine]
+    D -->|incident + evidence| AS
+    subgraph LangGraph incident workflow
+        AS[assess:<br/>rank the faults] --> EX[explain:<br/>operator message] --> TR["technician_review<br/>(waits, state saved)"]
+        TR -->|approve| CT[create_ticket]
+        TR -->|reject| DI[dismiss]
+    end
+    API[FastAPI] <-->|review| TR
 ```
 
 1. **Detection** ([detector.py](src/faultdiag/detector.py)). The detector learns each
@@ -66,6 +70,7 @@ With Docker:
 cp .env.example .env            # optional: Claude and Langfuse keys
 docker compose up -d mqtt api   # broker + API on :8000
 docker compose --profile demo up simulator   # 4 machines, 3 with injected faults
+pip install httpx               # the script below runs outside Docker
 python eval/e2e_mqtt.py --expect 3 --reject D-301   # play the technician
 ```
 
@@ -161,3 +166,10 @@ src/faultdiag/
 eval/             offline evaluation and end-to-end MQTT check, with saved results
 tests/            unit, workflow and API tests
 ```
+
+## About
+
+Built by Eng. Bush Orina Mongare, an AI agent engineer in Nairobi. I build agents that do the work and ask a
+human before anything risky. [Portfolio](https://visionary-brioche-332e7e.netlify.app/) · [LinkedIn](https://www.linkedin.com/in/eng-bush-mong%E2%80%99are-a66a90216/)
+
+Released under the [MIT License](LICENSE).
